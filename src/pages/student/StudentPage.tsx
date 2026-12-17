@@ -125,8 +125,9 @@ export function StudentPage() {
   return (
     <main className="student">
       {!online && <div className="offline-banner">通信が不安定です。接続が戻るまでお待ちください。</div>}
+      {/* 社名と氏名は途中で改行させず、それぞれ1行で表示する（入りきらない分は「…」で省略） */}
       <header className="student-header">
-        {SETTINGS.companyName}　会社説明会
+        <span className="student-company">{SETTINGS.companyName}　会社説明会</span>
         {me && pub?.status === '開催中' && <span className="student-name">{me.name}さん</span>}
       </header>
       <div className="student-body">{body}</div>
