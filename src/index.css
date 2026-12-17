@@ -971,3 +971,27 @@ button:focus-visible {
   font-size: 1.3em;
   columns: 1;
 }
+
+/* 注意を促す文字（バックアップ未取得など） */
+.text-warn {
+  color: var(--color-warn);
+  font-weight: bold;
+}
+
+/* 取り消せない操作（削除）のボタン */
+.btn-danger {
+  background: var(--color-bg);
+  border-color: var(--color-warn);
+  color: var(--color-warn);
+}
+
+/* ファイルを選ぶボタン（中の input は隠す） */
+.file-button {
+  display: inline-block;
+  cursor: pointer;
+}
+
+.plain-list {
+  margin: 0.5em 0;
+  padding-left: 1.2em;
+}

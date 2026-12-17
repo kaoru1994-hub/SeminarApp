@@ -21,6 +21,7 @@ export function toSession(id: string, d: DocumentData): Session {
     endedAt: toDate(d.endedAt),
     purgeAfter: toDate(d.purgeAfter),
     backupAt: toDate(d.backupAt),
+    purgedAt: toDate(d.purgedAt),
   }
 }
 

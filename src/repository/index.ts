@@ -9,6 +9,7 @@ export { missingEnv, usingEmulator }
 export { AppError } from './errors'
 export * from './auth'
 export * from './admin'
+export * from './backup'
 export * from './student'
 
 export type ConnectionCheck = {

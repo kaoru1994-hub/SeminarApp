@@ -23,7 +23,7 @@ import { toAppError } from './errors'
 const db = () => firestore()
 
 /** 操作ログ（要件定義書 第9章）。logs/{自動ID} に日時付きで残す。 */
-function addLog(batch: WriteBatch, session: Pick<Session, 'id' | 'code'>, action: string, detail = '') {
+export function addLog(batch: WriteBatch, session: Pick<Session, 'id' | 'code'>, action: string, detail = '') {
   const user = firebaseAuth().currentUser
   batch.set(doc(collection(db(), 'logs')), {
     sessionId: session.id,
@@ -61,6 +61,7 @@ export async function createSession(input: { date: string; format: SessionFormat
       endedAt: null,
       purgeAfter: null,
       backupAt: null,
+      purgedAt: null,
     })
     batch.set(doc(db(), 'publicSessions', code), { sessionId: ref.id, status: '準備中', openQuestionId: null })
     addLog(batch, { id: ref.id, code }, '説明会を作成', `${input.date} ${input.format}`)

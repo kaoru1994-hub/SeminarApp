@@ -18,7 +18,8 @@ export type Session = {
   createdAt: Date | null
   endedAt: Date | null
   purgeAfter: Date | null
-  backupAt: Date | null
+  backupAt: Date | null // 最後にバックアップを取得した日時
+  purgedAt: Date | null // 保存期間を過ぎて参加者と回答を削除した日時
 }
 
 /** 学生が読める公開用の情報（publicSessions/{説明会コード}） */
