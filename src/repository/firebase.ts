@@ -30,8 +30,10 @@ function init() {
   auth = getAuth(app)
   db = getFirestore(app)
   if (usingEmulator) {
-    connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
-    connectFirestoreEmulator(db, '127.0.0.1', 8080)
+    // スマホから http://192.168.x.x:5173 で開いたときも、同じPCのエミュレーターにつなぐ
+    const host = location.hostname === 'localhost' ? '127.0.0.1' : location.hostname
+    connectAuthEmulator(auth, `http://${host}:9099`, { disableWarnings: true })
+    connectFirestoreEmulator(db, host, 8080)
   }
 }
 

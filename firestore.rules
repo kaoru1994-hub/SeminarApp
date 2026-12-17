@@ -1,8 +1,9 @@
 rules_version = '2';
 
-// フェーズ1の暫定ルール。
-// 学生向けの詳細なルール（入場・回答の条件、型と文字数の検証）はフェーズ2で追加し、
-// フェーズ5でエミュレーターのテストとあわせて完成させる。
+// Firestore のセキュリティルール（要件定義書 6-1）
+// 学生（匿名認証）は、開催中の説明会にだけ入場・回答でき、自分の参加者データと回答以外は読めない。
+// 人事（admins に登録されたユーザー）はすべて読み書きできる。それ以外はすべて拒否する。
+// ※ エミュレーターでのテストはフェーズ5で作成する。
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -10,29 +11,108 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // admins/{uid} に登録された人事だけを管理者とみなす
     function isAdmin() {
       return isSignedIn()
         && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
 
-    // 学生に見せてよい情報（状態・開いている設問）だけを持つ公開用文書。
-    // 文書IDは説明会コード。書き込みは人事のみ。
+    function sessionDoc(sid) {
+      return get(/databases/$(database)/documents/sessions/$(sid));
+    }
+
+    function isOpenSession(sid) {
+      return exists(/databases/$(database)/documents/sessions/$(sid))
+        && sessionDoc(sid).data.status == '開催中';
+    }
+
+    // 参加者 pid が、ログイン中の端末にひも付いているか
+    function ownsParticipant(sid, pid) {
+      let path = /databases/$(database)/documents/sessions/$(sid)/participants/$(pid);
+      return exists(path) && get(path).data.uid == request.auth.uid;
+    }
+
+    function isDateString(v) {
+      return v is string && v.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    // 回答データの型と文字数の検証（自由記述200文字、その他50文字）
+    function isValidAnswer(d) {
+      return d.keys().hasOnly(['participantId', 'questionId', 'choices', 'otherText', 'scale', 'text', 'updatedAt'])
+        && d.keys().hasAll(['participantId', 'questionId', 'choices', 'otherText', 'scale', 'text', 'updatedAt'])
+        && d.participantId is string
+        && d.questionId is string
+        && d.choices is list && d.choices.size() <= 20
+        && d.otherText is string && d.otherText.size() <= 50
+        && (d.scale == null || (d.scale is int && d.scale >= 1 && d.scale <= 4))
+        && d.text is string && d.text.size() <= 200
+        && d.updatedAt == request.time;
+    }
+
+    // ---- 管理者一覧：自分の文書の有無だけ確認できる（登録は手作業） ----
+    match /admins/{uid} {
+      allow get: if isSignedIn() && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+
+    // ---- 公開用の説明会情報（文書ID＝説明会コード）：状態と開いている設問だけを持つ ----
     match /publicSessions/{code} {
       allow get: if isSignedIn();
       allow list: if false;
       allow write: if isAdmin();
     }
 
-    // 管理者一覧は自分の文書の有無だけ確認できる（登録は手作業）
-    match /admins/{uid} {
-      allow get: if isSignedIn() && request.auth.uid == uid;
-      allow list, write: if false;
+    // ---- 説明会本体：人事のみ ----
+    match /sessions/{sid} {
+      allow read, write: if isAdmin();
+
+      // 参加者
+      match /participants/{pid} {
+        allow read, write: if isAdmin();
+
+        // 自分の参加者データだけ読める。存在しない場合も読めてよい（入場時に新規か再入場かを判定するため）
+        allow get: if isSignedIn() && isOpenSession(sid)
+          && (resource == null || resource.data.uid == request.auth.uid);
+
+        // 入場：開催中の説明会にだけ、自分の端末にひも付けて作成できる
+        allow create: if isSignedIn() && isOpenSession(sid)
+          && request.resource.data.keys().hasOnly(['university', 'name', 'birthdate', 'uid', 'consentedAt', 'joinedAt'])
+          && request.resource.data.university is string
+          && request.resource.data.university.size() >= 1 && request.resource.data.university.size() <= 100
+          && request.resource.data.name is string
+          && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 50
+          && isDateString(request.resource.data.birthdate)
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.consentedAt == request.time
+          && request.resource.data.joinedAt == request.time;
+
+        // 再入場：ひも付け（uid）と同意日時だけを自分のものに付け替えられる
+        allow update: if isSignedIn() && isOpenSession(sid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid', 'consentedAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.consentedAt == request.time;
+      }
+
+      // 回答（文書ID：{参加者ID}_{設問ID}）
+      match /answers/{aid} {
+        allow read, write: if isAdmin();
+
+        // 自分の回答だけ読める（未回答で文書がなくても読める）
+        allow get: if isSignedIn() && isOpenSession(sid)
+          && ownsParticipant(sid, aid.split('_')[0]);
+
+        // 自分の回答だけ、その設問が開いている間に作成・更新できる
+        allow create, update: if isSignedIn() && isOpenSession(sid)
+          && isValidAnswer(request.resource.data)
+          && aid == request.resource.data.participantId + '_' + request.resource.data.questionId
+          && ownsParticipant(sid, request.resource.data.participantId)
+          && sessionDoc(sid).data.openQuestionId == request.resource.data.questionId;
+      }
     }
 
-    // それ以外（説明会本体・参加者・回答・操作ログ）は、当面人事のみ
-    match /{document=**} {
-      allow read, write: if isAdmin();
+    // ---- 操作ログ：人事のみ ----
+    match /logs/{logId} {
+      allow read, create: if isAdmin();
+      allow update, delete: if false;
     }
   }
 }
