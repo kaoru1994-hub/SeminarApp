@@ -11,6 +11,12 @@ export function formatDate(ymd: string): string {
   return `${y}年${m}月${d}日（${w}）`
 }
 
+/** 'YYYY-MM-DD' → '2004年4月1日'（生年月日など、曜日を付けない表示） */
+export function formatYmd(ymd: string): string {
+  const [y, m, d] = ymd.split('-').map(Number)
+  return y && m && d ? `${y}年${m}月${d}日` : ymd
+}
+
 /** Date → '2027/02/10 14:05' */
 export function formatDateTime(d: Date): string {
   return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`

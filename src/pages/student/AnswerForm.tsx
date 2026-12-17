@@ -45,14 +45,15 @@ export function AnswerForm({ sessionId, participant, question: q, online, onLost
     setError('')
   }
 
+  // 素早く続けて押しても取りこぼさないよう、直前の状態をもとに更新する
   function toggleChoice(label: string) {
-    if (q.type === 'single') {
-      update({ choices: [label] })
-      return
-    }
-    const selected = input.choices.includes(label)
-    if (!selected && q.maxSelections !== null && input.choices.length >= q.maxSelections) return
-    update({ choices: selected ? input.choices.filter((c) => c !== label) : [...input.choices, label] })
+    setError('')
+    setInput((prev) => {
+      if (q.type === 'single') return { ...prev, choices: [label] }
+      const selected = prev.choices.includes(label)
+      if (!selected && q.maxSelections !== null && prev.choices.length >= q.maxSelections) return prev
+      return { ...prev, choices: selected ? prev.choices.filter((c) => c !== label) : [...prev.choices, label] }
+    })
   }
 
   async function send() {
