@@ -13,6 +13,7 @@ dist-ssr
 
 # 秘密情報（Firebaseの本番設定、エミュレーターの管理者アカウント）
 *.local
+.claude/settings.local.json
 .env.production
 .env.local
 
