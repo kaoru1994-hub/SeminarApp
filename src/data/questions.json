@@ -1,0 +1,137 @@
+{
+  "_説明": "設問マスタ（仮置き）。type は single（単一選択）/ multiple（複数選択）/ scale4（4段階評価）/ text（自由記述）。hasOther が true のとき選択肢の最後に「その他」を自動で追加する（options には書かない）。maxSelections は複数選択の上限（null で上限なし）。scaleLabels は4段階評価の両端のラベル。slides は対応するスライド番号（表示用の文字列）。id は一度使い始めたら変更しないこと。",
+  "questions": [
+    {
+      "id": "q01",
+      "order": 1,
+      "type": "single",
+      "text": "今日はどこから参加していますか",
+      "options": ["自宅", "大学", "移動中", "会場"],
+      "hasOther": true,
+      "maxSelections": null,
+      "scaleLabels": null,
+      "slides": "3"
+    },
+    {
+      "id": "q02",
+      "order": 2,
+      "type": "multiple",
+      "text": "就職活動で重視していることを選んでください（3つまで）",
+      "options": ["仕事内容", "安定性", "給与", "休日", "成長環境", "人間関係", "勤務地"],
+      "hasOther": true,
+      "maxSelections": 3,
+      "scaleLabels": null,
+      "slides": "3"
+    },
+    {
+      "id": "q03",
+      "order": 3,
+      "type": "single",
+      "text": "「プロパティマネジメント」という言葉を知っていましたか",
+      "options": ["意味まで知っていた", "聞いたことはあった", "知らなかった"],
+      "hasOther": false,
+      "maxSelections": null,
+      "scaleLabels": null,
+      "slides": "4"
+    },
+    {
+      "id": "q04",
+      "order": 4,
+      "type": "single",
+      "text": "あなたが住む部屋の家賃は、誰が決めていると思いますか",
+      "options": ["A 大家さん", "B 不動産会社", "C それ以外"],
+      "hasOther": false,
+      "maxSelections": null,
+      "scaleLabels": null,
+      "slides": "4"
+    },
+    {
+      "id": "q05",
+      "order": 5,
+      "type": "scale4",
+      "text": "オーナー・入居者・PMの関係がわかりましたか",
+      "options": [],
+      "hasOther": false,
+      "maxSelections": null,
+      "scaleLabels": { "min": "わからなかった", "max": "よくわかった" },
+      "slides": "7〜9"
+    },
+    {
+      "id": "q06",
+      "order": 6,
+      "type": "single",
+      "text": "3か月埋まらない部屋、あなたの打ち手はどれですか",
+      "options": ["A 家賃を下げる", "B 設備に投資する", "C 募集条件を変える"],
+      "hasOther": true,
+      "maxSelections": null,
+      "scaleLabels": null,
+      "slides": "16"
+    },
+    {
+      "id": "q07",
+      "order": 7,
+      "type": "text",
+      "text": "その打ち手を選んだ理由を一言で教えてください",
+      "options": [],
+      "hasOther": false,
+      "maxSelections": null,
+      "scaleLabels": null,
+      "slides": "16"
+    },
+    {
+      "id": "q08",
+      "order": 8,
+      "type": "scale4",
+      "text": "プロパティマネジメントの仕事内容を、人に説明できそうですか",
+      "options": [],
+      "hasOther": false,
+      "maxSelections": null,
+      "scaleLabels": { "min": "できない", "max": "できる" },
+      "slides": "19"
+    },
+    {
+      "id": "q09",
+      "order": 9,
+      "type": "text",
+      "text": "先輩社員に聞いてみたいことはありますか",
+      "options": [],
+      "hasOther": false,
+      "maxSelections": null,
+      "scaleLabels": null,
+      "slides": "24〜28"
+    },
+    {
+      "id": "q10",
+      "order": 10,
+      "type": "scale4",
+      "text": "説明会の前と比べて、当社への関心は変わりましたか",
+      "options": [],
+      "hasOther": false,
+      "maxSelections": null,
+      "scaleLabels": { "min": "下がった", "max": "上がった" },
+      "slides": "35"
+    },
+    {
+      "id": "q11",
+      "order": 11,
+      "type": "scale4",
+      "text": "今日の説明会の満足度を教えてください",
+      "options": [],
+      "hasOther": false,
+      "maxSelections": null,
+      "scaleLabels": { "min": "不満", "max": "満足" },
+      "slides": "35"
+    },
+    {
+      "id": "q12",
+      "order": 12,
+      "type": "text",
+      "text": "今日の感想を自由に書いてください",
+      "options": [],
+      "hasOther": false,
+      "maxSelections": null,
+      "scaleLabels": null,
+      "slides": "35"
+    }
+  ]
+}

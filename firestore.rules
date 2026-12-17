@@ -1,0 +1,38 @@
+rules_version = '2';
+
+// フェーズ1の暫定ルール。
+// 学生向けの詳細なルール（入場・回答の条件、型と文字数の検証）はフェーズ2で追加し、
+// フェーズ5でエミュレーターのテストとあわせて完成させる。
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // admins/{uid} に登録された人事だけを管理者とみなす
+    function isAdmin() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // 学生に見せてよい情報（状態・開いている設問）だけを持つ公開用文書。
+    // 文書IDは説明会コード。書き込みは人事のみ。
+    match /publicSessions/{code} {
+      allow get: if isSignedIn();
+      allow list: if false;
+      allow write: if isAdmin();
+    }
+
+    // 管理者一覧は自分の文書の有無だけ確認できる（登録は手作業）
+    match /admins/{uid} {
+      allow get: if isSignedIn() && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+
+    // それ以外（説明会本体・参加者・回答・操作ログ）は、当面人事のみ
+    match /{document=**} {
+      allow read, write: if isAdmin();
+    }
+  }
+}

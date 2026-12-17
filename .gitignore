@@ -1,0 +1,30 @@
+# ログ
+logs
+*.log
+npm-debug.log*
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+
+# 依存・ビルド成果物
+node_modules
+dist
+dist-ssr
+
+# 秘密情報（Firebaseの本番設定、エミュレーターの管理者アカウント）
+*.local
+.env.production
+.env.local
+
+# エミュレーターのデータ
+emulator-data
+
+# バックアップ（個人情報を含むため絶対に含めない）
+backup_*.json
+backup_*.csv
+
+# エディター
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store

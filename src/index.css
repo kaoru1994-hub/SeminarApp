@@ -1,0 +1,135 @@
+/* 画面デザインの基本（要件定義書 第10章）
+   背景は白、文字は濃いグレー。影・角丸・絵文字は使わず、余白と細い線で区切る。 */
+:root {
+  --color-text: #333333;
+  --color-sub: #666666;
+  --color-main: #477f60;
+  --color-accent: #89d2ad;
+  --color-fill: #eef6f1;
+  --color-line: #d9d9d9;
+  --color-bg: #ffffff;
+  --color-warn: #a33a2b;
+
+  font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', 'Meiryo', sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--color-text);
+  background: var(--color-bg);
+  -webkit-text-size-adjust: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.4;
+  margin: 0 0 0.75em;
+}
+
+h1 {
+  font-size: 1.5rem;
+}
+
+h2 {
+  font-size: 1.25rem;
+}
+
+a {
+  color: var(--color-main);
+}
+
+button {
+  font: inherit;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+.page-header {
+  border-bottom: 1px solid var(--color-line);
+  padding-bottom: 12px;
+  margin-bottom: 24px;
+}
+
+.page-header .company {
+  font-size: 0.875rem;
+  color: var(--color-sub);
+}
+
+.btn {
+  display: inline-block;
+  min-height: 48px;
+  padding: 10px 20px;
+  border: 1px solid var(--color-main);
+  background: var(--color-main);
+  color: #fff;
+  font-weight: bold;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-outline {
+  background: #fff;
+  color: var(--color-main);
+}
+
+.notice {
+  background: var(--color-fill);
+  border-left: 4px solid var(--color-main);
+  padding: 12px 16px;
+  margin: 16px 0;
+}
+
+.notice-warn {
+  background: #fbefed;
+  border-left-color: var(--color-warn);
+}
+
+.no-projection {
+  background: var(--color-warn);
+  color: #fff;
+  font-weight: bold;
+  text-align: center;
+  padding: 6px;
+  letter-spacing: 0.2em;
+}
+
+table.plain {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+table.plain th,
+table.plain td {
+  border-bottom: 1px solid var(--color-line);
+  padding: 8px;
+  text-align: left;
+  vertical-align: top;
+}
+
+table.plain th {
+  background: var(--color-fill);
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--color-sub);
+}
